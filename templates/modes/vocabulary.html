@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+
+{% block title %}Nativa - Vocabulary Mode{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        background: var(--color-surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        padding: var(--spacing-3xl);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        color: var(--color-text-primary);
+        margin-bottom: var(--spacing-xl);
+        text-align: center;
+    }
+
+    h1 img {
+        height: 35px;
+        width: auto;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--spacing-lg);
+        margin-bottom: var(--spacing-3xl);
+    }
+
+    .stat-card {
+        background: var(--color-primary);
+        color: white;
+        padding: var(--spacing-xl);
+        border-radius: var(--radius-lg);
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-bold);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .stat-label {
+        font-size: var(--font-size-sm);
+        opacity: 0.9;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-lg);
+        margin-bottom: var(--spacing-3xl);
+    }
+
+    .action-btn {
+        padding: var(--spacing-xl);
+        border: none;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-medium);
+        transition: var(--transition-normal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-md);
+    }
+
+    .review-btn {
+        background: var(--color-secondary);
+        color: white;
+    }
+
+    .review-btn:hover {
+        background: var(--color-secondary-dark);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .add-btn {
+        background: var(--color-primary);
+        color: white;
+    }
+
+    .add-btn:hover {
+        background: var(--color-primary-dark);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .review-section {
+        display: none;
+    }
+
+    .flashcard {
+        background: var(--color-surface);
+        border: 3px solid var(--color-primary);
+        border-radius: var(--radius-xl);
+        padding: var(--spacing-4xl);
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition-normal);
+        position: relative;
+    }
+
+    .flashcard:hover {
+        transform: scale(1.02);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .flashcard.flipped {
+        background: #f0f8ff;
+    }
+
+    .card-word {
+        font-size: var(--font-size-4xl);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-primary);
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .card-translation {
+        font-size: var(--font-size-2xl);
+        color: var(--color-text-secondary);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .card-meaning {
+        font-size: var(--font-size-base);
+        color: var(--color-text-secondary);
+        font-style: italic;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .card-pronunciation {
+        font-size: var(--font-size-lg);
+        color: var(--color-primary);
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .card-back {
+        display: none;
+    }
+
+    .flashcard.flipped .card-front {
+        display: none;
+    }
+
+    .flashcard.flipped .card-back {
+        display: block;
+    }
+
+    .quality-buttons {
+        display: none;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-xl);
+    }
+
+    .quality-buttons.show {
+        display: grid;
+    }
+
+    .quality-btn {
+        padding: var(--spacing-lg);
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-weight: var(--font-weight-medium);
+        transition: var(--transition-fast);
+    }
+
+    .quality-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-again { background: #f44336; color: white; }
+    .btn-hard { background: #FF9800; color: white; }
+    .btn-good { background: #4CAF50; color: white; }
+    .btn-easy { background: #2196F3; color: white; }
+
+    .progress-bar {
+        background: #e0e0e0;
+        height: 8px;
+        border-radius: 4px;
+        margin-bottom: var(--spacing-xl);
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        background: var(--color-secondary);
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+
+    .card-counter {
+        text-align: center;
+        color: var(--color-text-secondary);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .add-word-form {
+        display: none;
+        margin-top: var(--spacing-3xl);
+    }
+
+    .form-group {
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: var(--spacing-sm);
+        font-weight: var(--font-weight-medium);
+    }
+
+    .form-input {
+        width: 100%;
+        padding: var(--spacing-md);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-base);
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: var(--spacing-lg);
+        background: var(--color-secondary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-medium);
+        cursor: pointer;
+    }
+
+    .submit-btn:hover {
+        background: var(--color-secondary-dark);
+    }
+
+    .hint {
+        text-align: center;
+        color: var(--color-text-light);
+        font-size: var(--font-size-sm);
+        margin-top: var(--spacing-md);
+    }
+
+    .completion-message {
+        display: none;
+        text-align: center;
+        padding: var(--spacing-4xl);
+    }
+
+    .completion-icon {
+        font-size: 64px;
+        margin-bottom: var(--spacing-lg);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>
+        <img src="{{ url_for('static', filename='images/vocabulary_logo.png') }}" alt="vocabulary_logo">
+        {{ texts.vocabulary_mode_title }}
+    </h1>
+    
+    <!-- Statistics -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-number" id="totalWords">0</div>
+            <div class="stat-label">{{ texts.stat_label_total_words }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="dueToday">0</div>
+            <div class="stat-label">{{ texts.stat_label_due_today_words }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="learning">0</div>
+            <div class="stat-label">{{ texts.stat_label_learning_words }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="mastered">0</div>
+            <div class="stat-label">{{ texts.stat_label_mastered_words }}</div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons" id="actionButtons">
+        <button class="action-btn review-btn" onclick="startReview()">
+            <span>📖</span>
+            <span>{{ texts.voc_start_review_button }}</span>
+        </button>
+        <button class="action-btn add-btn" onclick="toggleAddWord()">
+            <span>➕</span>
+            <span>{{ texts.voc_add_word_button }}</span>
+        </button>
+    </div>
+
+    <!-- Add Word Form -->
+    <div class="add-word-form" id="addWordForm">
+        <h3 style="margin-bottom: var(--spacing-lg);">Add New Word</h3>
+        <div class="form-group">
+            <label class="form-label">English Word:</label>
+            <input type="text" class="form-input" id="newWord" placeholder="e.g., learn">
+        </div>
+        <button class="submit-btn" onclick="addNewWord()">{{ texts.save_to_vocab_btn }}</button>
+        <p class="hint">{{ texts.translating }}</p>
+    </div>
+
+    <!-- Review Section -->
+    <div class="review-section" id="reviewSection">
+        <div class="card-counter" id="cardCounter">Card 1 of 10</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="card-front">
+                <div class="card-word" id="cardWord">{{ texts.loading }}</div>
+                <p class="hint">Click to reveal {{ texts.translation.lower() }}</p>
+            </div>
+            <div class="card-back">
+                <div class="card-translation" id="cardTranslation"></div>
+                <div class="card-meaning" id="cardMeaning"></div>
+                <div class="card-pronunciation" id="cardPronunciation"></div>
+            </div>
+        </div>
+
+        <div class="quality-buttons" id="qualityButtons">
+            <button class="quality-btn btn-again" onclick="rateCard(0)">
+                <div>Again</div>
+                <small>&lt;1m</small>
+            </button>
+            <button class="quality-btn btn-hard" onclick="rateCard(3)">
+                <div>Hard</div>
+                <small>1d</small>
+            </button>
+            <button class="quality-btn btn-good" onclick="rateCard(4)">
+                <div>Good</div>
+                <small>3d</small>
+            </button>
+            <button class="quality-btn btn-easy" onclick="rateCard(5)">
+                <div>Easy</div>
+                <small>6d</small>
+            </button>
+        </div>
+
+        <div class="completion-message" id="completionMessage">
+            <div class="completion-icon">🎉</div>
+            <h2>Review Complete!</h2>
+            <p>Great job! Come back tomorrow for more words.</p>
+            <button class="action-btn review-btn" style="margin-top: var(--spacing-xl);" onclick="location.reload()">
+                Back to Dashboard
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentCards = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    // Load stats on page load
+    loadStats();
+
+    async function loadStats() {
+        try {
+            const response = await fetch('/vocabulary/stats');
+            const stats = await response.json();
+            
+            document.getElementById('totalWords').textContent = stats.total_words;
+            document.getElementById('dueToday').textContent = stats.due_today;
+            document.getElementById('learning').textContent = stats.learning;
+            document.getElementById('mastered').textContent = stats.mastered;
+        } catch (error) {
+            console.error('Error loading stats:', error);
+        }
+    }
+
+    async function startReview() {
+        try {
+            const response = await fetch('/vocabulary/review-cards');
+            const data = await response.json();
+            
+            if (data.cards.length === 0) {
+                alert('No cards due for review! Add some words or come back later.');
+                return;
+            }
+            
+            currentCards = data.cards;
+            currentIndex = 0;
+            
+            document.getElementById('actionButtons').style.display = 'none';
+            document.getElementById('addWordForm').style.display = 'none';
+            document.getElementById('reviewSection').style.display = 'block';
+            
+            showCard();
+        } catch (error) {
+            alert('Error loading cards: ' + error.message);
+        }
+    }
+
+    function showCard() {
+        if (currentIndex >= currentCards.length) {
+            showCompletion();
+            return;
+        }
+        
+        const card = currentCards[currentIndex];
+        isFlipped = false;
+        
+        document.getElementById('cardWord').textContent = card.word;
+        document.getElementById('cardTranslation').textContent = '🇺🇿 ' + card.translation;
+        document.getElementById('cardMeaning').textContent = card.meaning;
+        document.getElementById('cardPronunciation').textContent = card.pronunciation;
+        
+        document.getElementById('cardCounter').textContent = 
+            `Card ${currentIndex + 1} of ${currentCards.length}`;
+        
+        const progress = ((currentIndex) / currentCards.length) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        
+        document.getElementById('flashcard').classList.remove('flipped');
+        document.getElementById('qualityButtons').classList.remove('show');
+    }
+
+    function flipCard() {
+        if (isFlipped) return;
+        
+        document.getElementById('flashcard').classList.add('flipped');
+        document.getElementById('qualityButtons').classList.add('show');
+        isFlipped = true;
+    }
+
+    async function rateCard(quality) {
+        const card = currentCards[currentIndex];
+        
+        try {
+            await fetch('/vocabulary/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    word_id: card.id,
+                    quality: quality
+                })
+            });
+            
+            currentIndex++;
+            showCard();
+            
+        } catch (error) {
+            console.error('Error rating card:', error);
+            currentIndex++;
+            showCard();
+        }
+    }
+
+    function showCompletion() {
+        document.getElementById('flashcard').style.display = 'none';
+        document.getElementById('qualityButtons').style.display = 'none';
+        document.getElementById('cardCounter').style.display = 'none';
+        document.getElementById('completionMessage').style.display = 'block';
+        
+        const progress = 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+    }
+
+    function toggleAddWord() {
+        const form = document.getElementById('addWordForm');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function addNewWord() {
+        const word = document.getElementById('newWord').value.trim();
+        
+        if (!word) {
+            alert('Please enter a word');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/vocabulary/add-word', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ word: word, target_lang: 'uz' })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert(`✅ Word "${word}" added to vocabulary!`);
+                document.getElementById('newWord').value = '';
+                toggleAddWord();
+                loadStats();
+            } else {
+                alert(data.message);
+            }
+            
+        } catch (error) {
+            alert('Error adding word: ' + error.message);
+        }
+    }
+</script>
+{% endblock %}

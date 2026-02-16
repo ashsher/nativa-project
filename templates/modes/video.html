@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+
+{% block title %}Nativa - Video Mode{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        background: var(--color-surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        padding: var(--spacing-3xl);
+    }
+
+    h1 {
+        color: var(--color-text-primary);
+        margin-bottom: var(--spacing-xl);
+        text-align: center;
+    }
+
+    h1 img {
+        height: 30px;
+        width: auto;
+    }
+
+    .info-box {
+        background: #e3f2fd;
+        border-left: 4px solid var(--color-primary);
+        padding: var(--spacing-lg);
+        margin-bottom: var(--spacing-xl);
+        border-radius: var(--radius-sm);
+    }
+
+    .input-section {
+        margin-bottom: var(--spacing-3xl);
+    }
+
+    .url-input {
+        width: 70%;
+        padding: var(--spacing-md);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-base);
+    }
+
+    .url-input:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+
+    .load-btn {
+        padding: var(--spacing-md) var(--spacing-3xl);
+        background: var(--color-secondary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-medium);
+        margin-left: var(--spacing-md);
+        transition: var(--transition-normal);
+    }
+
+    .load-btn:hover {
+        background: var(--color-secondary-dark);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .video-section {
+        display: none;
+        margin-top: var(--spacing-3xl);
+    }
+
+    .video-container {
+        position: relative;
+        padding-bottom: var(--video-aspect-ratio);
+        height: 0;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--spacing-xl);
+        background: #000;
+    }
+
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .subtitles-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .subtitle-column {
+        background: var(--subtitle-background);
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-xl);
+        max-height: var(--subtitle-max-height);
+        overflow-y: auto;
+        border: 2px solid var(--color-border);
+    }
+
+    .column-title {
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        margin-bottom: var(--spacing-lg);
+        position: sticky;
+        top: 0;
+        background: var(--subtitle-background);
+        padding-bottom: var(--spacing-md);
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .subtitle-line {
+        margin-bottom: var(--spacing-lg);
+        line-height: var(--subtitle-line-height);
+        font-size: var(--subtitle-font-size);
+        padding: var(--spacing-sm);
+        background: var(--color-surface);
+        border-radius: var(--radius-sm);
+    }
+
+    .word {
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: var(--radius-sm);
+        transition: var(--transition-fast);
+    }
+
+    .word:hover {
+        background: #e3f2fd;
+        color: var(--color-primary);
+        text-decoration: underline;
+    }
+
+    .translated-line {
+        margin-bottom: var(--spacing-lg);
+        line-height: var(--subtitle-line-height);
+        font-size: var(--subtitle-font-size);
+        padding: var(--spacing-sm);
+        background: var(--color-surface);
+        border-radius: var(--radius-sm);
+        color: var(--color-text-secondary);
+    }
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--color-overlay);
+        z-index: var(--z-overlay);
+    }
+
+    .popup-overlay.active {
+        display: block;
+    }
+
+    .popup {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--color-surface);
+        border: 2px solid var(--color-primary);
+        border-radius: var(--radius-xl);
+        padding: 0;
+        box-shadow: var(--shadow-xl);
+        z-index: var(--z-modal);
+        max-width: 450px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .popup.active {
+        display: block;
+    }
+
+    .popup-header-section {
+        background: var(--popup-header-gradient);
+        padding: var(--spacing-xl);
+        color: white;
+    }
+
+    .popup-header {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .popup-translation {
+        font-size: var(--font-size-xl);
+        background: rgba(255,255,255,0.2);
+        padding: var(--spacing-md);
+        border-radius: var(--radius-lg);
+        margin-top: var(--spacing-md);
+    }
+
+    .popup-body {
+        padding: var(--spacing-xl);
+    }
+
+    .popup-meaning {
+        color: var(--color-text-secondary);
+        margin-bottom: var(--spacing-lg);
+        font-size: var(--font-size-sm);
+        font-style: italic;
+        padding: var(--spacing-md);
+        background: #f9f9f9;
+        border-radius: var(--radius-sm);
+    }
+
+    .example {
+        margin-bottom: var(--spacing-md);
+        padding: var(--spacing-sm);
+        background: #f9f9f9;
+        border-radius: var(--radius-sm);
+        border-left: 3px solid var(--color-primary-light);
+        font-size: var(--font-size-sm);
+    }
+
+    .example-en {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .example-uz {
+        color: var(--color-text-secondary);
+        font-style: italic;
+    }
+
+    .close-popup {
+        position: absolute;
+        top: var(--spacing-lg);
+        right: var(--spacing-lg);
+        cursor: pointer;
+        font-size: var(--font-size-3xl);
+        color: rgba(255,255,255,0.9);
+        font-weight: var(--font-weight-bold);
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-full);
+        transition: var(--transition-fast);
+    }
+
+    .close-popup:hover {
+        background: rgba(255,255,255,0.2);
+        transform: rotate(90deg);
+    }
+
+    .loading {
+        text-align: center;
+        color: var(--color-text-secondary);
+        padding: var(--spacing-xl);
+    }
+
+    @media (max-width: 768px) {
+        .subtitles-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .url-input {
+            width: 100%;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .load-btn {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>
+        <img src="{{ url_for('static', filename='images/video_logo.png') }}" alt="video_logo">
+        {{ texts.video_mode_title }}
+    </h1>
+    
+    <div class="info-box">
+        <strong>{{ texts.video_instructions.split('.')[0] }}:</strong> {{ texts.video_instructions }}
+    </div>
+
+    <div class="input-section">
+        <input 
+            type="text" 
+            class="url-input" 
+            id="videoUrl" 
+            placeholder="{{ texts.video_url_placeholder }}"
+            value="https://www.youtube.com/watch?v=jNQXAC9IVRw">
+        <button class="load-btn" onclick="loadVideo()">{{ texts.load_video_btn }}</button>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+        {{ texts.loading }}
+    </div>
+
+    <div class="video-section" id="videoSection">
+        <div class="video-container" id="videoContainer"></div>
+        
+        <div class="subtitles-container">
+            <div class="subtitle-column">
+                <div class="column-title">{{ texts.original_subtitles }}</div>
+                <div id="originalSubtitles"></div>
+            </div>
+            <div class="subtitle-column">
+                <div class="column-title">{{ texts.translated_subtitles }}</div>
+                <div id="translatedSubtitles"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+
+<div class="popup" id="wordPopup">
+    <span class="close-popup" onclick="closePopup()">&times;</span>
+    <div class="popup-header-section">
+        <div class="popup-header" id="popupWord"></div>
+        <div class="popup-translation" id="popupTranslation">{{ texts.translating }}</div>
+    </div>
+    <div class="popup-body">
+        <div class="popup-meaning" id="popupMeaning"></div>
+        <div id="popupExamples"></div>
+    </div>
+</div>
+
+<script>
+    let currentWord = null;
+
+    async function loadVideo() {
+        const url = document.getElementById('videoUrl').value.trim();
+        const loading = document.getElementById('loading');
+        const videoSection = document.getElementById('videoSection');
+
+        if (!url) {
+            alert('Please enter a YouTube URL');
+            return;
+        }
+
+        loading.style.display = 'block';
+        videoSection.style.display = 'none';
+
+        try {
+            const response = await fetch('/video/load', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url, target_lang: 'uz' })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                displayVideo(data.video_id);
+                displaySubtitles(data.subtitles, data.translated_subtitles);
+                loading.style.display = 'none';
+                videoSection.style.display = 'block';
+            } else {
+                alert('Error: ' + data.error);
+                loading.style.display = 'none';
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+            loading.style.display = 'none';
+        }
+    }
+
+    function displayVideo(videoId) {
+        document.getElementById('videoContainer').innerHTML = `
+            <iframe 
+                src="https://www.youtube.com/embed/${videoId}" 
+                frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+            </iframe>
+        `;
+    }
+
+    function displaySubtitles(subtitles, translatedSubtitles) {
+        const originalContainer = document.getElementById('originalSubtitles');
+        const translatedContainer = document.getElementById('translatedSubtitles');
+        
+        originalContainer.innerHTML = '';
+        translatedContainer.innerHTML = '';
+
+        subtitles.forEach((subtitle) => {
+            const line = document.createElement('div');
+            line.className = 'subtitle-line';
+            
+            subtitle.words.forEach((wordObj, idx) => {
+                const span = document.createElement('span');
+                span.className = 'word';
+                span.textContent = wordObj.original;
+                span.onclick = () => showWordInfo(wordObj.clean);
+                line.appendChild(span);
+                
+                if (idx < subtitle.words.length - 1) {
+                    line.appendChild(document.createTextNode(' '));
+                }
+            });
+
+            originalContainer.appendChild(line);
+        });
+
+        translatedSubtitles.forEach((subtitle) => {
+            const line = document.createElement('div');
+            line.className = 'translated-line';
+            line.textContent = subtitle.text;
+            translatedContainer.appendChild(line);
+        });
+    }
+
+    async function showWordInfo(word) {
+        currentWord = word;
+        
+        const popup = document.getElementById('wordPopup');
+        const overlay = document.getElementById('popupOverlay');
+        
+        document.getElementById('popupWord').textContent = word.toUpperCase();
+        document.getElementById('popupTranslation').innerHTML = '<em>Translating...</em>';
+        document.getElementById('popupMeaning').textContent = 'Loading...';
+        document.getElementById('popupExamples').innerHTML = '';
+        
+        overlay.classList.add('active');
+        popup.classList.add('active');
+        
+        try {
+            const response = await fetch('/video/word-info', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ word: word, target_lang: 'uz' })
+            });
+
+            const data = await response.json();
+
+            document.getElementById('popupTranslation').textContent = '' + data.translation;
+            document.getElementById('popupMeaning').textContent = '💡 ' + data.meaning;
+
+            const examplesContainer = document.getElementById('popupExamples');
+            data.examples.forEach(example => {
+                const div = document.createElement('div');
+                div.className = 'example';
+                div.innerHTML = `
+                    <div class="example-en">📘 ${example.english}</div>
+                    <div class="example-uz">🇺🇿 ${example.translated}</div>
+                `;
+                examplesContainer.appendChild(div);
+            });
+
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function closePopup() {
+        document.getElementById('wordPopup').classList.remove('active');
+        document.getElementById('popupOverlay').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closePopup();
+    });
+</script>
+{% endblock %}

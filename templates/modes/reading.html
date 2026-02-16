@@ -1,0 +1,586 @@
+{% extends "base.html" %}
+
+{% block title %}Nativa - Reading Mode{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        background: var(--color-surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        padding: var(--spacing-3xl);
+    }
+
+    h1 {
+        color: var(--color-text-primary);
+        margin-bottom: var(--spacing-xl);
+        text-align: center;
+    }
+
+    .info-box {
+        background: #e3f2fd;
+        border-left: 4px solid var(--color-primary);
+        padding: var(--spacing-lg);
+        margin-bottom: var(--spacing-xl);
+        border-radius: var(--radius-sm);
+    }
+
+    .input-section {
+        margin-bottom: var(--spacing-3xl);
+    }
+
+    .input-group {
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .input-label {
+        display: block;
+        margin-bottom: var(--spacing-sm);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-text-primary);
+    }
+
+    .text-input {
+        width: 100%;
+        padding: var(--spacing-md);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-family: var(--font-primary);
+        font-size: var(--font-size-base);
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .text-input:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+
+    .url-input {
+        width: 100%;
+        padding: var(--spacing-md);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-base);
+    }
+
+    .url-input:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+
+    .load-btn {
+        padding: var(--spacing-md) var(--spacing-3xl);
+        background: var(--color-secondary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-medium);
+        transition: var(--transition-normal);
+    }
+
+    .load-btn:hover {
+        background: var(--color-secondary-dark);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .reading-section {
+        display: none;
+        margin-top: var(--spacing-3xl);
+    }
+
+    .text-header {
+        margin-bottom: var(--spacing-xl);
+        padding-bottom: var(--spacing-lg);
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .text-title {
+        font-size: var(--font-size-2xl);
+        color: var(--color-primary);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .text-stats {
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .content-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .text-column {
+        background: var(--subtitle-background);
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-xl);
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .column-title {
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        margin-bottom: var(--spacing-lg);
+        position: sticky;
+        top: 0;
+        background: var(--subtitle-background);
+        padding-bottom: var(--spacing-md);
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .sentence {
+        margin-bottom: var(--spacing-lg);
+        line-height: var(--line-height-loose);
+        font-size: var(--font-size-lg);
+        padding: var(--spacing-sm);
+        background: var(--color-surface);
+        border-radius: var(--radius-sm);
+    }
+
+    .word {
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: var(--radius-sm);
+        transition: var(--transition-fast);
+    }
+
+    .word:hover {
+        background: #e3f2fd;
+        color: var(--color-primary);
+    }
+
+    .word.selected {
+        background: var(--color-primary);
+        color: white;
+    }
+
+    .translated-text {
+        color: var(--color-text-secondary);
+        line-height: var(--line-height-relaxed);
+    }
+
+    .selection-toolbar {
+        display: none;
+        position: fixed;
+        background: var(--color-surface);
+        border: 2px solid var(--color-primary);
+        border-radius: var(--radius-md);
+        padding: var(--spacing-sm);
+        box-shadow: var(--shadow-lg);
+        z-index: var(--z-modal);
+    }
+
+    .selection-toolbar.active {
+        display: block;
+    }
+
+    .toolbar-btn {
+        padding: var(--spacing-sm) var(--spacing-lg);
+        background: var(--color-primary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-size: var(--font-size-sm);
+    }
+
+    .toolbar-btn:hover {
+        background: var(--color-primary-dark);
+    }
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--color-overlay);
+        z-index: var(--z-overlay);
+    }
+
+    .popup-overlay.active {
+        display: block;
+    }
+
+    .popup {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--color-surface);
+        border: 2px solid var(--color-primary);
+        border-radius: var(--radius-xl);
+        padding: 0;
+        box-shadow: var(--shadow-xl);
+        z-index: var(--z-modal);
+        max-width: 450px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .popup.active {
+        display: block;
+    }
+
+    .popup-header-section {
+        background: var(--color-primary);
+        padding: var(--spacing-xl);
+        color: white;
+    }
+
+    .popup-header {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .popup-translation {
+        font-size: var(--font-size-xl);
+        background: rgba(255,255,255,0.2);
+        padding: var(--spacing-md);
+        border-radius: var(--radius-lg);
+        margin-top: var(--spacing-md);
+    }
+
+    .popup-body {
+        padding: var(--spacing-xl);
+    }
+
+    .popup-meaning {
+        color: var(--color-text-secondary);
+        margin-bottom: var(--spacing-lg);
+        font-size: var(--font-size-sm);
+        font-style: italic;
+        padding: var(--spacing-md);
+        background: #f9f9f9;
+        border-radius: var(--radius-sm);
+    }
+
+    .example {
+        margin-bottom: var(--spacing-md);
+        padding: var(--spacing-sm);
+        background: #f9f9f9;
+        border-radius: var(--radius-sm);
+        border-left: 3px solid var(--color-primary-light);
+        font-size: var(--font-size-sm);
+    }
+
+    .example-en {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .example-uz {
+        color: var(--color-text-secondary);
+        font-style: italic;
+    }
+
+    .close-popup {
+        position: absolute;
+        top: var(--spacing-lg);
+        right: var(--spacing-lg);
+        cursor: pointer;
+        font-size: var(--font-size-3xl);
+        color: rgba(255,255,255,0.9);
+        font-weight: var(--font-weight-bold);
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-full);
+        transition: var(--transition-fast);
+    }
+
+    .close-popup:hover {
+        background: rgba(255,255,255,0.2);
+        transform: rotate(90deg);
+    }
+
+    .loading {
+        text-align: center;
+        color: var(--color-text-secondary);
+        padding: var(--spacing-xl);
+    }
+
+    @media (max-width: 768px) {
+        .content-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>{{ texts.reading_mode_title }}</h1>
+    
+    <div class="info-box">
+        <strong>📝 {{ texts.reading_instructions.split('.')[0] }}:</strong> {{ texts.reading_instructions }}
+    </div>
+
+    <div class="input-section">
+        <div class="input-group">
+            <label class="input-label">{{ texts.paste_text_placeholder.split('...')[0] }}:</label>
+            <textarea 
+                class="text-input" 
+                id="textInput" 
+                placeholder="{{ texts.paste_text_placeholder }}"></textarea>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">{{ texts.article_url_placeholder.split('...')[0] }}:</label>
+            <input 
+                type="text" 
+                class="url-input" 
+                id="urlInput" 
+                placeholder="{{ texts.article_url_placeholder }}">
+        </div>
+
+        <button class="load-btn" onclick="loadText()">{{ texts.load_text_btn }}</button>
+    </div>
+
+    <div id="loading" class="loading" style="display: none;">
+        {{ texts.loading }}
+    </div>
+
+    <div class="reading-section" id="readingSection">
+        <div class="text-header">
+            <div class="text-title" id="textTitle">{{ texts.text_content_title }}</div>
+            <div class="text-stats" id="textStats">0 words • 0 characters</div>
+        </div>
+
+        <div class="content-columns">
+            <div class="text-column">
+                <div class="column-title">{{ texts.original_subtitles }}</div>
+                <div id="originalText"></div>
+            </div>
+            <div class="text-column">
+                <div class="column-title">{{ texts.translation }}</div>
+                <div class="translated-text" id="translatedText"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Selection Toolbar -->
+<div class="selection-toolbar" id="selectionToolbar">
+    <button class="toolbar-btn" onclick="askAI()">{{ texts.ask_ai_btn }}</button>
+</div>
+
+<!-- Popup Overlay -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+
+<!-- Word Info Popup -->
+<div class="popup" id="wordPopup">
+    <span class="close-popup" onclick="closePopup()">&times;</span>
+    <div class="popup-header-section">
+        <div class="popup-header" id="popupWord"></div>
+        <div class="popup-translation" id="popupTranslation">{{ texts.translating }}</div>
+    </div>
+    <div class="popup-body">
+        <div class="popup-meaning" id="popupMeaning"></div>
+        <div id="popupExamples"></div>
+    </div>
+</div>
+
+<script>
+    let currentWord = null;
+    let selectedText = '';
+
+    async function loadText() {
+        const textInput = document.getElementById('textInput').value.trim();
+        const urlInput = document.getElementById('urlInput').value.trim();
+        const loading = document.getElementById('loading');
+        const readingSection = document.getElementById('readingSection');
+
+        if (!textInput && !urlInput) {
+            alert('Please provide text or URL');
+            return;
+        }
+
+        loading.style.display = 'block';
+        readingSection.style.display = 'none';
+
+        try {
+            const response = await fetch('/reading/load-text', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    text: textInput, 
+                    url: urlInput,
+                    target_lang: 'uz'
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                displayText(data);
+                loading.style.display = 'none';
+                readingSection.style.display = 'block';
+            } else {
+                alert('Error: ' + data.error);
+                loading.style.display = 'none';
+            }
+        } catch (error) {
+            alert('Error loading text: ' + error.message);
+            loading.style.display = 'none';
+        }
+    }
+
+    function displayText(data) {
+        document.getElementById('textTitle').textContent = data.title;
+        document.getElementById('textStats').textContent = 
+            `${data.word_count} words • ${data.char_count} characters`;
+        
+        const originalContainer = document.getElementById('originalText');
+        const translatedContainer = document.getElementById('translatedText');
+        
+        originalContainer.innerHTML = '';
+        translatedContainer.textContent = data.translated_text;
+
+        data.sentences.forEach((sentence) => {
+            const sentenceDiv = document.createElement('div');
+            sentenceDiv.className = 'sentence';
+            
+            sentence.words.forEach((wordObj, idx) => {
+                const span = document.createElement('span');
+                span.className = 'word';
+                span.textContent = wordObj.original;
+                span.onclick = () => showWordInfo(wordObj.clean);
+                sentenceDiv.appendChild(span);
+                
+                if (idx < sentence.words.length - 1) {
+                    sentenceDiv.appendChild(document.createTextNode(' '));
+                }
+            });
+
+            originalContainer.appendChild(sentenceDiv);
+        });
+
+        // Enable text selection for AI
+        originalContainer.addEventListener('mouseup', handleTextSelection);
+    }
+
+    async function showWordInfo(word) {
+        currentWord = word;
+        
+        const popup = document.getElementById('wordPopup');
+        const overlay = document.getElementById('popupOverlay');
+        
+        document.getElementById('popupWord').textContent = word.toUpperCase();
+        document.getElementById('popupTranslation').innerHTML = '🇺🇿 <em>Translating...</em>';
+        document.getElementById('popupMeaning').textContent = 'Loading...';
+        document.getElementById('popupExamples').innerHTML = '';
+        
+        overlay.classList.add('active');
+        popup.classList.add('active');
+        
+        try {
+            const response = await fetch('/reading/word-info', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ word: word, target_lang: 'uz' })
+            });
+
+            const data = await response.json();
+
+            document.getElementById('popupTranslation').textContent = '🇺🇿 ' + data.translation;
+            document.getElementById('popupMeaning').textContent = '💡 ' + data.meaning;
+
+            const examplesContainer = document.getElementById('popupExamples');
+            data.examples.forEach(example => {
+                const div = document.createElement('div');
+                div.className = 'example';
+                div.innerHTML = `
+                    <div class="example-en">📘 ${example.english}</div>
+                    <div class="example-uz">🇺🇿 ${example.translated}</div>
+                `;
+                examplesContainer.appendChild(div);
+            });
+
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function handleTextSelection() {
+        const selection = window.getSelection();
+        const text = selection.toString().trim();
+        
+        if (text.length > 0) {
+            selectedText = text;
+            const range = selection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+            
+            const toolbar = document.getElementById('selectionToolbar');
+            toolbar.style.left = rect.left + 'px';
+            toolbar.style.top = (rect.bottom + 10) + 'px';
+            toolbar.classList.add('active');
+        } else {
+            document.getElementById('selectionToolbar').classList.remove('active');
+        }
+    }
+
+    async function askAI() {
+        if (!selectedText) return;
+        
+        try {
+            const response = await fetch('/reading/explain-grammar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    phrase: selectedText,
+                    target_lang: 'uz'
+                })
+            });
+
+            const data = await response.json();
+            
+            // Show in a nice popup
+            const explanation = `
+🤖 AI Grammar Explanation
+
+📝 Phrase: "${selectedText}"
+
+📚 Structure: ${data.structure || 'N/A'}
+
+💡 Explanation:
+${data.explanation || 'No explanation available'}
+
+📖 Example:
+${data.example || 'No example'}
+            `.trim();
+            
+            alert(explanation);
+            
+        } catch (error) {
+            alert('Error getting AI explanation: ' + error.message);
+        }
+        
+        document.getElementById('selectionToolbar').classList.remove('active');
+        window.getSelection().removeAllRanges();
+    }
+
+    function closePopup() {
+        document.getElementById('wordPopup').classList.remove('active');
+        document.getElementById('popupOverlay').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closePopup();
+            document.getElementById('selectionToolbar').classList.remove('active');
+        }
+    });
+</script>
+{% endblock %}

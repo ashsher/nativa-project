@@ -1,0 +1,148 @@
+/**
+ * Design System - CSS Variables
+ * All colors, fonts, sizes, and styling variables
+ * Change these values to customize the entire app design
+ */
+
+:root {
+    /* ===== COLOR PALETTE ===== */
+    /* Primary Colors */
+    --color-primary: #2563EB;
+    --color-primary-dark: #16409a;
+    --color-primary-light: #688ee1;
+    
+    /* Secondary Colors */
+    --color-secondary: #005d03c6;
+    --color-secondary-dark: #002c02;
+    
+    /* UI Colors */
+    --color-background: #f5f5f5;
+    --color-surface: #ffffff;
+    --color-border: #e0e0e0;
+    --color-text-primary: #333333;
+    --color-text-secondary: #666666;
+    --color-text-light: #999999;
+    
+    /* Semantic Colors */
+    --color-success: #4CAF50;
+    --color-error: #f44336;
+    --color-warning: #FF9800;
+    --color-info: #2196F3;
+    
+    /* Overlay */
+    --color-overlay: rgba(0, 0, 0, 0.5);
+    
+    /* ===== TYPOGRAPHY ===== */
+    --font-primary: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-monospace: 'Courier New', monospace;
+    
+    /* Font Sizes */
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-base: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 22px;
+    --font-size-2xl: 24px;
+    --font-size-3xl: 28px;
+    --font-size-4xl: 32px;
+    
+    /* Font Weights */
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    
+    /* Line Heights */
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.8;
+    --line-height-loose: 2;
+    
+    /* ===== SPACING ===== */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+    --spacing-2xl: 24px;
+    --spacing-3xl: 32px;
+    --spacing-4xl: 40px;
+    
+    /* ===== BORDER RADIUS ===== */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --radius-full: 50%;
+    
+    /* ===== SHADOWS ===== */
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
+    --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.15);
+    
+    /* ===== TRANSITIONS ===== */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+    
+    /* ===== Z-INDEX ===== */
+    --z-base: 1;
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-overlay: 999;
+    --z-modal: 1000;
+    --z-toast: 1100;
+    
+    /* ===== BREAKPOINTS ===== */
+    --breakpoint-mobile: 480px;
+    --breakpoint-tablet: 768px;
+    --breakpoint-desktop: 1024px;
+    --breakpoint-wide: 1280px;
+    
+    /* ===== COMPONENT-SPECIFIC ===== */
+    /* Container */
+    --container-max-width: 1200px;
+    --container-padding: var(--spacing-3xl);
+    
+    /* Video Player */
+    --video-aspect-ratio: 56.25%; /* 16:9 */
+    --video-border-radius: var(--radius-lg);
+    
+    /* Subtitles */
+    --subtitle-max-height: 400px;
+    --subtitle-line-height: var(--line-height-loose);
+    --subtitle-font-size: var(--font-size-lg);
+    --subtitle-padding: var(--spacing-xl);
+    --subtitle-background: #fafafa;
+    
+    /* Translation Popup */
+    --popup-max-width: 450px;
+    --popup-max-height: 90vh;
+    --popup-border-radius: var(--radius-xl);
+    --popup-header-gradient: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    
+    /* Buttons */
+    --button-padding-y: var(--spacing-md);
+    --button-padding-x: var(--spacing-2xl);
+    --button-border-radius: var(--radius-md);
+    --button-font-size: var(--font-size-base);
+    
+    /* Input Fields */
+    --input-padding: var(--spacing-md);
+    --input-border-radius: var(--radius-md);
+    --input-border-color: var(--color-border);
+    --input-focus-border-color: var(--color-primary);
+}
+
+/* Dark Mode Support (Optional - can be enabled later) */
+[data-theme="dark"] {
+    --color-background: #1a1a1a;
+    --color-surface: #2d2d2d;
+    --color-border: #404040;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #cccccc;
+    --color-text-light: #999999;
+    --subtitle-background: #2d2d2d;
+}

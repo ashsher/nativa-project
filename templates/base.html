@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Nativa - Language Learning{% endblock %}</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/purelogo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background: var(--color-background);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--color-surface);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-lg) var(--spacing-xl);
+        }
+
+        .nav-container {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+        .nav-brand img {
+            height: 35px;
+            width: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-xl);
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links li {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--color-text-primary);
+            text-decoration: none;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            transition: var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            background: var(--color-primary-light);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .language-select {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border, #ddd);
+            cursor: pointer;
+            font-family: var(--font-primary);
+            font-size: var(--font-size-base);
+        }
+        
+        .main-content {
+            max-width: var(--container-max-width);
+            margin: var(--spacing-3xl) auto;
+            padding: 0 var(--spacing-xl);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <img src="{{ url_for('static', filename='images/textlogo.png') }}" alt="logo">
+            </a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/video" class="nav-link">Video</a></li>
+                <li><a href="/reading" class="nav-link">Reading</a></li>
+                <li><a href="/vocabulary" class="nav-link">Vocabulary</a></li>
+                <li><a href="#" class="nav-link" style="opacity: 0.5;">Speaking</a></li>
+                <li>
+                    <select onchange="changeLanguage(this.value)" class="language-select">
+                        <option value="en" {% if current_language == 'en' %}selected{% endif %}>English</option>
+                        <option value="uz" {% if current_language == 'uz' %}selected{% endif %}>O'zbek</option>
+                        <option value="ru" {% if current_language == 'ru' %}selected{% endif %}>Русский</option>
+                    </select>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        function changeLanguage(lang) {
+            fetch('/set-language/' + lang)
+                .then(() => window.location.reload());
+        }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
